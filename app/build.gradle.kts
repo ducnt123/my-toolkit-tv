@@ -16,8 +16,8 @@ android {
         // are not blocked from enabling the Accessibility Service by Restricted Settings.
         //noinspection ExpiredTargetSdkVersion
         targetSdk = 32
-        versionCode = 19
-        versionName = "1.9"
+        versionCode = 20
+        versionName = "1.9.1"
 
     }
 

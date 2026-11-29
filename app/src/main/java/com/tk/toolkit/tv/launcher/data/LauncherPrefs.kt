@@ -273,9 +273,12 @@ class LauncherPrefs(context: Context) {
         prefs.edit { putBoolean(KEY_OVERRIDE_HOME, enabled) }
     }
 
+    fun defaultRemoteButtonTarget(button: RemoteButton): String =
+        if (button == RemoteButton.GUIDE) RemoteButtons.TARGET_DISABLED else RemoteButtons.TARGET_DEFAULT
+
     fun remoteButtonTarget(button: RemoteButton): String =
-        prefs.getString("$KEY_REMOTE_TARGET_PREFIX${button.id}", RemoteButtons.TARGET_DEFAULT)
-            ?: RemoteButtons.TARGET_DEFAULT
+        prefs.getString("$KEY_REMOTE_TARGET_PREFIX${button.id}", defaultRemoteButtonTarget(button))
+            ?: defaultRemoteButtonTarget(button)
 
     fun setRemoteButtonTarget(button: RemoteButton, target: String) {
         prefs.edit { putString("$KEY_REMOTE_TARGET_PREFIX${button.id}", target) }
@@ -495,7 +498,10 @@ class LauncherPrefs(context: Context) {
             if (remoteObj != null) {
                 for (btn in RemoteButton.entries) {
                     val btnObj = remoteObj.optJSONObject(btn.id) ?: continue
-                    putString("$KEY_REMOTE_TARGET_PREFIX${btn.id}", btnObj.optString("target", RemoteButtons.TARGET_DEFAULT))
+                    putString(
+                        "$KEY_REMOTE_TARGET_PREFIX${btn.id}",
+                        btnObj.optString("target", defaultRemoteButtonTarget(btn)),
+                    )
                     putInt("$KEY_REMOTE_KEYCODE_PREFIX${btn.id}", btnObj.optInt("keyCode", 0))
                     putInt("$KEY_REMOTE_SCANCODE_PREFIX${btn.id}", btnObj.optInt("scanCode", 0))
                 }

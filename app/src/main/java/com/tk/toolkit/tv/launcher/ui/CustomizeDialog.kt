@@ -3352,13 +3352,24 @@ private fun RemoteButtonsPanel(
 ) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val focusController = rememberPanelFocus(
         pageKey = CustomizePage.RemoteButtonsList,
         memory = focusMemory,
         fallbackFirstKey = "accessibility_status",
     )
     val appsByPkg = remember(apps) { apps.associateBy { it.packageName } }
-    val accessibilityEnabled = ToolkitAccessibilityService.instance != null
+    var accessibilityEnabled by remember { mutableStateOf(ToolkitAccessibilityService.instance != null) }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                accessibilityEnabled = ToolkitAccessibilityService.instance != null
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     LaunchedEffect(Unit) { focusController.restoreFocus() }
 
